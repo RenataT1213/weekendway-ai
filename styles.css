@@ -22,3 +22,13 @@
 #smart-status:empty{display:none}
 #agent-plan-section[hidden]{display:none}
 .agent-plan-note{font-size:.9rem;color:var(--muted);margin:8px 0}
+
+/* All flight options from the existing report; no extra API requests. */
+.flight-list-section{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.flight-list-section[hidden]{display:none}
+.flight-list-section .field{max-width:480px;margin:12px 0}
+.flight-list{display:grid;gap:8px;margin-top:12px}
+.flight-list-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.flight-list-row p{margin:4px 0;overflow-wrap:anywhere}
+.flight-list-price{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;color:var(--primary)}
+@media(max-width:540px){.flight-list-row{align-items:flex-start;flex-direction:column}.flight-list-price{width:100%;flex-direction:row;align-items:center;justify-content:space-between}}

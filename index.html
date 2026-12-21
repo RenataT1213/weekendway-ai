@@ -11,7 +11,11 @@
 
 <section id="daily-deals" class="section" lang="pl">
 <div class="section-head"><div><h2>Okazje dnia</h2><p>Najciekawsze propozycje weekendowe z polskich lotnisk.</p></div><button class="btn secondary" id="daily-refresh">Odśwież raport</button></div>
-<div class="panel deal-panel"><div id="daily-status" class="notice" role="status">Ładowanie raportu…</div><div id="daily-results" class="deal-grid"></div></div>
+<div class="panel deal-panel"><div id="daily-status" class="notice" role="status">Ładowanie raportu…</div><div id="daily-results" class="deal-grid"></div>
+<div id="daily-flights-section" class="flight-list-section" hidden>
+<div class="section-head"><div><h3>Wszystkie znalezione loty</h3><p>Oferty z dziennego raportu, od najniższej ceny. Noclegi sprawdzono tylko dla wybranych propozycji powyżej.</p></div></div>
+<div class="field"><label for="daily-flight-filter">Filtruj kierunek, linię lub lotnisko</label><input id="daily-flight-filter" type="search" placeholder="np. Wizz Air, KRK, Sztokholm"></div>
+<p id="daily-flight-count" class="hint" role="status"></p><div id="daily-flight-list" class="flight-list"></div></div></div>
 </section>
 <section id="smart-search" class="section" lang="pl">
 <div class="section-head"><div><h2>Agent podróży</h2><p>Wybierz kryteria. WeekendWay wyszuka loty i hotele, porówna ceny oraz przygotuje plan wycieczki.</p></div></div>

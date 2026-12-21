@@ -7,7 +7,7 @@ const airports={WAW:"Warszawa-Chopin",WMI:"Warszawa-Modlin",KRK:"Kraków",KTW:"K
 const fmtDate=d=>new Date(d+"T12:00:00Z").toLocaleDateString("pl-PL",{timeZone:"Europe/Warsaw",day:"numeric",month:"short",year:"numeric"});
 function link(url){try{const u=new URL(url);if(u.protocol==="https:"&&["www.google.com","google.com","google.pl","www.google.pl"].includes(u.hostname))return esc(u.href);}catch{}return "https://www.google.com/travel";}
 const allOrigins='<option value="ALL">Wszystkie lotniska w Polsce</option>'+Object.entries(airports).map(([k,v])=>'<option value="'+k+'">'+esc(v+" ("+k+")")+'</option>').join("");
-$("smart-origin").innerHTML=allOrigins;
+$("smart-origin").innerHTML=allOrigins;$("smart-origin").value="KRK";
 $("smart-start").min=Travel.localDate();$("smart-start").value=Travel.dateAfter(30);$("smart-end").value=Travel.dateAfter(33);
 function dateMin(){$("smart-end").min=$("smart-start").value;}
 $("smart-start").addEventListener("change",dateMin);dateMin();
@@ -17,7 +17,7 @@ try{
   for(const [k,id] of Object.entries(ids))if(c[k]!==undefined){if(k==="nonstop")$(id).checked=c[k];else if(!["start","end"].includes(k)||c[k]>=Travel.localDate())$(id).value=c[k];}
   dateMin();
 }catch{}
-let daily=[],results=[],currentPlan=null,server=false;
+let daily=[],dailyFlights=[],results=[],currentPlan=null,server=false;
 function statusText(report){
   let s=report.message||"";
   if(report.generatedAt){
@@ -32,20 +32,37 @@ function statusText(report){
 }
 function render(container,deals,mode){
   container.innerHTML=deals.map((d,i)=>{
-    const from=d.origin?airports[d.origin]+" ("+d.origin+")":(d.origins||[]).join(", ")+" (potwierdź lotnisko)";
+    const from=originLabel(d);
     const price=d.estimatedTotal!==null&&Number.isFinite(d.estimatedTotal)?money(d.estimatedTotal):"Do potwierdzenia";
     const flag=d.withinBudget===true?"W szacowanym budżecie":d.withinBudget===false?"Powyżej budżetu":"Koszt do weryfikacji";
-    return '<article class="deal-card"><div><h3>'+esc(d.city)+(d.country?", "+esc(d.country):"")+'</h3><p class="deal-route">'+esc(from)+" → "+esc(d.airport)+'</p><p class="deal-route">'+esc(fmtDate(d.start)+" – "+fmtDate(d.end)+" · "+d.nights+" nocy · "+d.adults+" dor.")+'</p></div><div><div class="deal-price">'+money(d.flightPrice)+'</div><p class="hint">Cena połączenia z wyszukiwarki · '+esc(d.airline||"linie do potwierdzenia")+(d.stops!==null?" · "+(d.stops===0?"bez przesiadek":d.stops+" przesiadek na znalezionym locie"):"")+'</p></div><div class="deal-cost"><div><small>Hotel za pobyt</small><strong>'+(d.hotels?.length?money(d.hotels[0].total):"Brak wyniku")+'</strong></div><div><small>Szac. wyjazd*</small><strong>'+esc(price)+'</strong></div></div><span class="pill">'+esc(flag)+'</span>'+(d.hotels?.length?'<ul class="deal-hotels">'+d.hotels.map(h=>'<li><span><a target="_blank" rel="noopener noreferrer" href="'+link(h.url)+'">'+esc(h.name)+'</a><br><span class="hint">'+(h.rating?esc(h.rating)+" / 5":"Ocena niedostępna")+(h.taxIncluded?" · podatki wg źródła":" · sprawdź podatki")+'</span></span><strong>'+money(h.total)+'</strong></li>').join("")+'</ul>':'<p class="hint">Nie znaleziono hotelu spełniającego kryteria.</p>')+'<p class="hint">* Szacunek dla 1 dorosłego: lot + najtańszy hotel + deklarowane wydatki dzienne; bez dodatkowych opłat. Dla grup potwierdź jednostkę ceny lotu.</p><div class="actions"><a class="btn small secondary" target="_blank" rel="noopener noreferrer" href="'+link(d.flightUrl)+'">Sprawdź lot ↗</a><button type="button" class="btn small" data-deal="'+i+'" data-mode="'+mode+'">Ułóż plan</button></div></article>';
+    return '<article class="deal-card"><div><h3>'+esc(d.city)+(d.country?", "+esc(d.country):"")+'</h3><p class="deal-route">'+esc(from)+" → "+esc(d.airport)+'</p><p class="deal-route">'+esc(fmtDate(d.start)+" – "+fmtDate(d.end)+" · "+d.nights+" nocy · "+d.adults+" dor.")+'</p></div><div><div class="deal-price">'+money(d.flightPrice)+'</div><p class="hint">Cena połączenia z wyszukiwarki · '+esc(d.airline||"linie do potwierdzenia")+(d.stops!==null?" · "+(d.stops===0?"bez przesiadek":d.stops+" przesiadek na znalezionym locie"):"")+'</p></div><div class="deal-cost"><div><small>Hotel za pobyt</small><strong>'+(d.hotels?.length?money(d.hotels[0].total):d.hotelsChecked===false?"Nie sprawdzano":"Brak wyniku")+'</strong></div><div><small>Szac. wyjazd*</small><strong>'+esc(price)+'</strong></div></div><span class="pill">'+esc(flag)+'</span>'+(d.hotels?.length?'<ul class="deal-hotels">'+d.hotels.map(h=>'<li><span><a target="_blank" rel="noopener noreferrer" href="'+link(h.url)+'">'+esc(h.name)+'</a><br><span class="hint">'+(h.rating?esc(h.rating)+" / 5":"Ocena niedostępna")+(h.taxIncluded?" · podatki wg źródła":" · sprawdź podatki")+'</span></span><strong>'+money(h.total)+'</strong></li>').join("")+'</ul>':('<p class="hint">'+(d.hotelsChecked===false?'Nocleg nie był wyszukiwany dla tej oferty.':'Nie znaleziono hotelu spełniającego kryteria.')+'</p>'))+'<p class="hint">* Szacunek dla 1 dorosłego: lot + najtańszy hotel + deklarowane wydatki dzienne; bez dodatkowych opłat. Dla grup potwierdź jednostkę ceny lotu.</p><div class="actions"><a class="btn small secondary" target="_blank" rel="noopener noreferrer" href="'+link(d.flightUrl)+'">Sprawdź lot ↗</a><button type="button" class="btn small" data-deal="'+i+'" data-mode="'+mode+'">Ułóż plan</button></div></article>';
   }).join("");
 }
+function originLabel(d){
+  return d.origin?(airports[d.origin]||d.origin)+" ("+d.origin+")":(d.origins||[]).join(", ")+" (potwierdź lotnisko)";
+}
+function optionKey(d){return [d.origin||(d.origins||[]).join(","),d.airport,d.start,d.end,d.airline,d.stops].join("|");}
+function allOptions(deals,flights){
+  const matched=new Map(flights.map(d=>[optionKey(d),d]));
+  for(const d of deals)matched.set(optionKey(d),d);
+  return [...matched.values()].sort((a,b)=>a.flightPrice-b.flightPrice);
+}
+function renderFlightList(){
+  const section=$("daily-flights-section");section.hidden=dailyFlights.length===0;
+  const filter=$("daily-flight-filter").value.trim().toLocaleLowerCase("pl");
+  const visible=dailyFlights.filter(d=>[d.city,d.country,d.airport,originLabel(d),d.airline].join(" ").toLocaleLowerCase("pl").includes(filter));
+  $("daily-flight-count").textContent=visible.length+" z "+dailyFlights.length+" znalezionych opcji · cena lotu z wyszukiwarki, dostępność do potwierdzenia.";
+  $("daily-flight-list").innerHTML=visible.map(d=>'<article class="flight-list-row"><div><strong>'+esc(d.city)+', '+esc(d.country)+'</strong><p class="deal-route">'+esc(originLabel(d))+" → "+esc(d.airport)+'</p><p class="hint">'+esc(fmtDate(d.start)+" – "+fmtDate(d.end)+" · "+d.nights+" nocy · "+(d.airline||"linia do potwierdzenia")+(d.stops===0?" · bez przesiadek":""))+'</p></div><div class="flight-list-price"><strong>'+money(d.flightPrice)+'</strong><a class="btn small secondary" target="_blank" rel="noopener noreferrer" href="'+link(d.flightUrl)+'">Sprawdź lot ↗</a></div></article>').join("");
+}
+$("daily-flight-filter").addEventListener("input",renderFlightList);
 async function loadDaily(){
   $("daily-refresh").disabled=true;
   $("daily-status").textContent="Pobieranie raportu…";
   try{
     const r=await fetch("./data/daily-deals.json",{cache:"no-store"});
     if(!r.ok)throw Error();
-    const d=await r.json();daily=Array.isArray(d.deals)?d.deals:[];$("daily-status").textContent=statusText(d);render($("daily-results"),daily,"daily");
-  }catch{$("daily-status").textContent="Raport niedostępny. Uruchom serwer lub opublikuj aplikację przez GitHub Actions.";daily=[];render($("daily-results"),daily,"daily");}
+    const d=await r.json();daily=Array.isArray(d.deals)?d.deals:[];dailyFlights=allOptions(daily,Array.isArray(d.flightOptions)?d.flightOptions:[]);renderFlightList();$("daily-status").textContent=statusText(d);render($("daily-results"),daily,"daily");
+  }catch{$("daily-status").textContent="Raport niedostępny. Uruchom serwer lub opublikuj aplikację przez GitHub Actions.";daily=[];dailyFlights=[];renderFlightList();render($("daily-results"),daily,"daily");}
   finally{$("daily-refresh").disabled=false;}
 }
 async function testConnection(){
@@ -75,9 +92,9 @@ $("smart-form").addEventListener("submit",async e=>{
     if(server){
       const r=await fetch("./api/search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(c)});
       const d=await r.json();if(!r.ok)throw Error(d.error||"Błąd wyszukiwania.");
-      results=d.deals||[];$("smart-status").textContent=statusText(d);
+      results=allOptions(d.deals||[],d.flightOptions||[]);$("smart-status").textContent=statusText(d);
     }else{
-      results=daily.filter(d=>matches(d,c)).map(d=>{
+      results=dailyFlights.filter(d=>matches(d,c)).map(d=>{
         const hotels=(d.hotels||[]).filter(h=>!c.minRating||h.rating>=c.minRating);
         const estimate=c.adults===1&&hotels.length?d.flightPrice+hotels[0].total+c.dailySpend*(d.nights+1):null;
         return {...d,hotels,estimatedTotal:estimate,withinBudget:estimate!==null&&c.maxBudget>0?estimate<=c.maxBudget:null,interest:c.interest,pace:c.pace,dailySpend:c.dailySpend};

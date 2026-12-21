@@ -67,3 +67,15 @@ test("manual searches protect daily quota; no paid quota upgrade initiated",()=>
   assert.equal(A.requestAllowance({left:20,renewal:"2027-01-21"},true,"2027-01-17"),0);
   assert.equal(A.requestAllowance({left:3,renewal:null}),3);
 });
+
+test("KRK report retains all flight options and limits hotel lookups",async()=>{
+  let count=0,hotelCount=0;const options=[...Array.from({length:6},(_,i)=>({...flight,destination_airport:{code:["FCO","ARN","BLL","OTP","MXP","VIE"][i]},flight_price:100+i*10,name:"Example "+i})),{...flight,flight_price:125,airline:"Other Airline"}];
+  const client={get used(){return count;},async search(p){count++;if(p.engine==="google_hotels"){hotelCount++;return {properties:[hotel]};}if(p.engine==="google_maps")return {local_results:[]};return {destinations:options};}};
+  const r=await A.findDeals({...base,origin:"KRK"},client,now);
+  assert.equal(r.deals.length,3);assert.equal(r.flightOptions.length,7);assert.equal(r.flightOptions[0].flightPrice,100);
+  assert.ok(r.flightOptions.every(f=>f.origin==="KRK"&&f.hotelsChecked===false));assert.ok(r.deals.every(f=>f.hotelsChecked===true));
+  assert.equal(hotelCount,3);assert.ok(r.queries<=5);assert.deepEqual(r.searchedAirports,["KRK"]);
+});
+test("explicit mismatched departure airport is not accepted for a Krakow query",()=>{
+  assert.equal(A.normalizedFlights({destinations:[{...flight,departure_airport:{code:"WAW"}}]},A.validate({...base,origin:"KRK"},"2026-12-21"),["KRK"],"2026-12-21").length,0);
+});

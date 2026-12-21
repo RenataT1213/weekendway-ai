@@ -76,7 +76,8 @@ function normalizedFlights(raw,c,origins,today=dates.today()){
     if(c.maxFlight&&x.flight_price>c.maxFlight)return [];
     if(c.nonstop&&x.number_of_stops!==0)return [];
     const city=String(x.name||airport).slice(0,100),country=String(x.country||"").slice(0,100);
-    const origin=x.departure_airport?.code;
+    const origin=x.departure_airport?.code||x.departure_airport?.id;
+    if(origin&&!origins.includes(origin))return [];
     const verifiedOrigin=origins.includes(origin)?origin:origins.length===1?origins[0]:null;
     const search=google("Google Flights "+(verifiedOrigin||origins.join(","))+" to "+airport+" "+x.start_date+" "+x.end_date+" "+c.adults+" adults");
     return [{airport,city,country,origins,origin:verifiedOrigin,start:x.start_date,end:x.end_date,nights,
@@ -112,6 +113,14 @@ function uniqueCandidates(rows){
   const seen=new Set();
   return [...rows].sort((a,b)=>a.flightPrice-b.flightPrice).filter(f=>{
     const key=[f.airport,f.start,f.end].join("|");
+    if(seen.has(key))return false;
+    seen.add(key);return true;
+  });
+}
+function uniqueFlightOptions(rows){
+  const seen=new Set();
+  return [...rows].sort((a,b)=>a.flightPrice-b.flightPrice).filter(f=>{
+    const key=[f.origin||f.origins.join(","),f.airport,f.start,f.end,f.airline,f.stops].join("|");
     if(seen.has(key))return false;
     seen.add(key);return true;
   });
@@ -161,11 +170,12 @@ async function findDeals(input,client,now=new Date()){
     }catch(e){warnings.push("Lotniska "+g.join(", ")+": "+e.message);}
   }
   const candidates=uniqueCandidates(rows),deals=[];
+  const flightOptions=uniqueFlightOptions(rows).map(f=>({...packageDeal(f,[],c),hotelsChecked:false}));
   for(const f of candidates.slice(0,MAX_HOTEL_SEARCHES)){
     let hotels=[];
     try{hotels=normalizeHotels(await client.search(hotelParams(c,f)),c,f);}
     catch(e){warnings.push("Hotele — "+f.city+": "+e.message);}
-    deals.push(packageDeal(f,hotels,c));
+    deals.push({...packageDeal(f,hotels,c),hotelsChecked:true});
   }
   const ranked=sortDeals(deals);
   const first=ranked[0];
@@ -177,7 +187,7 @@ async function findDeals(input,client,now=new Date()){
     }catch{warnings.push("Nie udało się pobrać dodatkowych atrakcji; plan będzie zawierał propozycje map.");}
   }
   return {status:searched.length===0?"error":warnings.length?"partial":"ok",generatedAt:now.toISOString(),
-    criteria:c,searchedAirports:searched,queries:client.used,warnings,deals:ranked,flightCandidates:candidates.length,
+    criteria:c,searchedAirports:searched,queries:client.used,warnings,deals:ranked,flightOptions,flightCandidates:flightOptions.length,
     message:searched.length===0?"Nie udało się pobrać ofert.":deals.length?"Znalezione propozycje — sprawdź ostateczne ceny przed rezerwacją.":"Brak ofert spełniających kryteria."};
 }
 function normalizeAttractions(raw,f){

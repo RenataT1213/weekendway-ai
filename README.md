@@ -1,4 +1,4 @@
-# WeekendWay Travel — v2.0
+# WeekendWay Travel — v2.1
 
 A browser-based weekend-trip planning agent, with live travel search through a private Node.js backend and a scheduled daily deals dashboard on GitHub Pages.
 
@@ -52,7 +52,7 @@ Workflow aktualizuje publiczną stronę codziennie o około 08:17 w strefie Euro
 
 ## Kryteria codziennego monitoringu
 
-W `monitor-config.json` zapisane są ustawienia harmonogramu. Na początek: wszystkie lotniska w Polsce, Europa, elastyczne weekendy do 3 nocy, 1 dorosły, lot bez przesiadek, cena lotu do 600 PLN, hotel 4/5, szacowany całkowity budżet 1500 PLN i 120 PLN dziennie na osobę. To edytowalne przykładowe ustawienia, nie potwierdzone osobiste preferencje.
+W `monitor-config.json` zapisane są ustawienia harmonogramu. Domyślny raport: Kraków (KRK), Europa, elastyczne weekendy do 3 nocy, 1 dorosły, lot bez przesiadek, cena lotu do 600 PLN, hotel 4/5, szacowany całkowity budżet 1500 PLN i 120 PLN dziennie na osobę. Pozostałe lotniska nadal są dostępne w formularzu; ustaw `origin: ALL`, aby ponownie monitorować całą Polskę. To edytowalne przykładowe ustawienia, nie potwierdzone osobiste preferencje.
 
 - `start` i `end` (opcjonalne): dokładne daty YYYY-MM-DD. Usuń je, aby wrócić do elastycznych weekendów. Daty w przeszłości nie są akceptowane.
 - `origin`: ALL lub jeden z kodów lotnisk w Polsce.
@@ -69,9 +69,9 @@ Formularz wyszukiwania zapamiętuje własne wybory w przeglądarce. Nie zmienia 
 
 Dostawca: [SerpApi Google Travel Explore](https://serpapi.com/google-travel-explore-api), [Google Flights](https://serpapi.com/google-flights-api), [Google Hotels](https://serpapi.com/google-hotels-api), [Google Maps](https://serpapi.com/google-maps-api). Aplikacja używa danych zwracanych przez dostawcę, a nie fikcyjnych ofert i nie dokonuje rezerwacji.
 
-Bezpłatny plan SerpApi według cennika sprawdzonego 21.12.2026 oferuje 250 wyszukiwań miesięcznie. Jeden raport zużywa maksymalnie 7 wyszukiwań (3 grupy lotnisk, 3 wyszukiwania hoteli, maksymalnie 1 wyszukiwanie atrakcji), czyli do 217 zapytań w 31-dniowym miesiącu. Wyszukiwania ręczne rezerwują dostępny limit na raporty do daty odnowienia, a także mają godzinny cache i limit dwóch prób dziennie w uruchomionym procesie. Konto jest sprawdzane przez bezpłatne Account API; gdy brakuje kredytów, aplikacja pokazuje komunikat. Nie uruchamia płatnego planu. Dodatkowe ręczne uruchomienia workflow wykorzystują limit API.
+Bezpłatny plan SerpApi według cennika sprawdzonego 21.12.2026 oferuje 250 wyszukiwań miesięcznie. Raport z Krakowa zużywa maksymalnie 5 wyszukiwań (1 wyszukiwanie lotów, 3 wyszukiwania hoteli, maksymalnie 1 wyszukiwanie atrakcji), czyli do 155 zapytań w 31-dniowym miesiącu. W trybie ALL maksymalnie 7 zapytań na raport, czyli do 217 miesięcznie. Pełna lista znalezionych lotów pochodzi z tych samych odpowiedzi API; jej wyświetlanie i filtrowanie nie zwiększa limitu. Wyszukiwania ręczne rezerwują dostępny limit na raporty do daty odnowienia, a także mają godzinny cache i limit dwóch prób dziennie w uruchomionym procesie. Konto jest sprawdzane przez bezpłatne Account API; gdy brakuje kredytów, aplikacja pokazuje komunikat. Nie uruchamia płatnego planu. Dodatkowe ręczne uruchomienia workflow wykorzystują limit API.
 
-Ceny są obserwacjami z wyszukiwarki, nie gwarantowanymi cenami rezerwacji. Agent wybiera najtańsze znalezione loty przed wyszukaniem hoteli, więc nie analizuje wszystkich możliwych kombinacji. W grupowych wyszukiwaniach nie zawsze zostanie zwrócone dokładne lotnisko wylotu; wówczas aplikacja pokazuje grupę lotnisk do weryfikacji. W części wyników nie ma dokładnego powrotnego rejsu lub wspólnej jednostki ceny dla wielu pasażerów. Szacunek sumy dotyczy tylko jednej osoby z pełną ceną hotelu; ceny dla grup należy sprawdzić u sprzedawcy. Niektóre podatki, bagaż, transfer, bilety wstępu i inne opłaty nie są ujęte. Filtr bez przesiadek dotyczy danych i parametrów wyniku dostawcy; weryfikuj również powrót.
+Ceny są obserwacjami z wyszukiwarki, nie gwarantowanymi cenami rezerwacji. Agent zachowuje wszystkie odrębne znalezione połączenia (usuwa duplikaty według trasy, terminu, przewoźnika i przesiadek) i pokazuje je od najniższej ceny. Noclegi pobiera tylko dla trzech wybranych najtańszych propozycji, więc nie analizuje wszystkich możliwych kombinacji. Pozostałe loty nie mają sprawdzonego noclegu; nie są pełnymi ofertami wyjazdu. W grupowych wyszukiwaniach nie zawsze zostanie zwrócone dokładne lotnisko wylotu; wówczas aplikacja pokazuje grupę lotnisk do weryfikacji. W części wyników nie ma dokładnego powrotnego rejsu lub wspólnej jednostki ceny dla wielu pasażerów. Szacunek sumy dotyczy tylko jednej osoby z pełną ceną hotelu; ceny dla grup należy sprawdzić u sprzedawcy. Niektóre podatki, bagaż, transfer, bilety wstępu i inne opłaty nie są ujęte. Filtr bez przesiadek dotyczy danych i parametrów wyniku dostawcy; weryfikuj również powrót.
 
 Plan atrakcji jest zarysem, nie rozkładem optymalizującym rzeczywiste czasy transportu; nie sprawdza godzin otwarcia, dostępności ani wymagań wjazdowych. Specyficzny kod IATA poza katalogiem może zwrócić nazwę lotniska zamiast miasta. Linki do hoteli są wyszukiwaniami nazwy, dat i miejsca, a nie bezpośrednimi rezerwacjami. Przed zakupem sprawdź wszystkie parametry na stronie dostawcy.
 
