@@ -1,0 +1,6 @@
+{
+  "status": "not_configured",
+  "generatedAt": null,
+  "deals": [],
+  "message": "Brak klucza API. Dodaj SERPAPI_KEY do GitHub Secrets."
+}

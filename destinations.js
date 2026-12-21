@@ -1,0 +1,69 @@
+/* Curated inspiration, not live opening hours, fares or route data. */
+(function(root){
+ const s=(name,tag,description)=>({name,tag,description});
+ const district=(area,stops)=>({area,stops});
+ const c=(id,city,country,region,airport,flag,tags,description,areas)=>({id,city,country,region,airport,flag,tags,description,areas});
+ const data=[
+ c("krakow","Kraków","Poland","pl","KRK","🇵🇱",["History","Food","Old town"],"Medieval streets, royal history and creative cafés.",[
+ district("Old Town",[s("Main Market Square","history","Explore the heart of the old city and its historic façades."),s("St. Mary's Basilica","history","Admire the Gothic church from the square or book an interior visit."),s("Planty Park","nature","Walk the green ring around the old town.")]),
+ district("Wawel & river",[s("Wawel Royal Castle","history","Explore the royal hill and castle exhibitions."),s("Wawel Cathedral","history","Discover the cathedral on the castle hill."),s("Vistula Boulevards","nature","Take a riverside walk beneath Wawel.")]),
+ district("Kazimierz",[s("Plac Nowy","food","Browse local stalls and food spots."),s("Old Synagogue","history","Learn about the history of the Jewish quarter."),s("Szeroka Street","food","Wander a distinctive historic neighborhood.")]),
+ district("Podgórze",[s("Ghetto Heroes Square","history","Visit the memorial square respectfully."),s("Oskar Schindler's Enamel Factory","history","Explore a history exhibition; check tickets in advance."),s("Krakus Mound","nature","Enjoy a city panorama from the hill.")])]),
+ c("warsaw","Warsaw","Poland","pl","WAW","🇵🇱",["History","Art","Parks"],"Rebuilt historic landmarks, ambitious museums and green spaces.",[
+ district("Old Town",[s("Castle Square","history","Start among the colorful historic buildings."),s("Royal Castle","history","Explore the former royal residence."),s("Old Town Market Place","food","Browse the square and nearby cafés.")]),
+ district("Royal Route",[s("Krakowskie Przedmieście","history","Stroll along the historic route."),s("Nowy Świat","food","Enjoy a café or local food stop."),s("National Museum in Warsaw","art","Explore the collection of art and design.")]),
+ district("Łazienki",[s("Łazienki Park","nature","Walk through the landscaped park."),s("Palace on the Isle","history","Admire the palace setting."),s("Chopin Monument","art","Find the iconic monument in the gardens.")]),
+ district("City centre & river",[s("Palace of Culture and Science","history","See the distinctive city landmark."),s("POLIN Museum","history","Discover the history of Polish Jews."),s("Vistula Boulevards","nature","Spend time by the river.")])]),
+ c("gdansk","Gdańsk","Poland","pl","GDN","🇵🇱",["Waterfront","History","Food"],"Maritime heritage, colorful waterfronts and Baltic atmosphere.",[
+ district("Main Town",[s("Long Market","history","Explore the historic main street and colorful façades."),s("Neptune's Fountain","history","See a beloved city landmark."),s("St. Mary's Church","history","Admire the brick Gothic church.")]),
+ district("Motława waterfront",[s("Motława River","nature","Walk along the waterfront."),s("Gdańsk Crane","history","See the historic harbor crane."),s("Granary Island","food","Explore the renewed riverside district.")]),
+ district("Shipyard area",[s("European Solidarity Centre","history","Explore the museum and civic history."),s("Monument to the Fallen Shipyard Workers","history","Reflect at the memorial."),s("100cznia","food","Check seasonal creative spaces and food stalls.")]),
+ district("Oliwa",[s("Oliwa Park","nature","Enjoy landscaped paths and greenery."),s("Oliwa Cathedral","history","Visit the historic cathedral."),s("Pachołek Hill","nature","Climb toward a panoramic viewpoint if suitable.")])]),
+ c("wroclaw","Wrocław","Poland","pl","WRO","🇵🇱",["Architecture","Parks","Culture"],"Colorful townhouses, river islands and cultural corners.",[
+ district("Market Square",[s("Wrocław Market Square","history","See the colorful façades and historic square."),s("Old Town Hall","history","Admire the Gothic civic landmark."),s("Wrocław Dwarfs","food","Turn your old town walk into a dwarf sculpture hunt.")]),
+ district("Cathedral Island",[s("Ostrów Tumski","history","Explore the historic island district."),s("Cathedral of St. John the Baptist","history","See the cathedral towers."),s("Botanical Garden of the University of Wrocław","nature","Visit the garden if open.")]),
+ district("Centennial Hall",[s("Centennial Hall","history","See the architectural landmark."),s("Japanese Garden","nature","Explore the landscaped garden when open."),s("Szczytnicki Park","nature","Take a park walk.")]),
+ district("Arts & river",[s("Panorama Racławicka","art","Explore the panoramic painting."),s("National Museum in Wrocław","art","Discover artworks and collections."),s("Xawery Dunikowski Boulevard","nature","Enjoy the river views.")])]),
+ c("poznan","Poznań","Poland","pl","POZ","🇵🇱",["Old town","Food","Parks"],"Historic market streets, local flavors and lakeside escapes.",[
+ district("Old Town",[s("Old Market Square","history","Walk around colorful townhouses."),s("Poznań Town Hall","history","See the Renaissance-style town hall."),s("Stary Browar","food","Explore the former brewery's shopping and culture spaces.")]),
+ district("Cathedral Island",[s("Poznań Cathedral","history","Discover an important historic cathedral."),s("Porta Posnania","history","Explore the history of Cathedral Island."),s("Śródka","food","Wander the neighborhood and find a café.")]),
+ district("Malta Lake",[s("Lake Malta","nature","Walk by the artificial lake."),s("Termy Maltańskie","nature","Check the leisure complex's options and tickets."),s("Malta Miniature Railway","history","Check whether this seasonal attraction is operating.")]),
+ district("City parks & art",[s("Citadel Park","nature","Enjoy a spacious urban park."),s("National Museum in Poznań","art","Visit the art collection."),s("Freedom Square","history","See the civic square.")])]),
+ c("prague","Prague","Czechia","abroad","PRG","🇨🇿",["Architecture","History","Views"],"A compact historic core, hilltop views and atmospheric streets.",[
+ district("Old Town",[s("Old Town Square","history","See the astronomical clock and historic square."),s("Church of Our Lady before Týn","history","Admire the distinctive Gothic towers."),s("Jewish Quarter","history","Explore the district and its heritage sites.")]),
+ district("Malá Strana",[s("Charles Bridge","history","Cross the river on the historic bridge."),s("Lennon Wall","art","See the evolving public artwork."),s("Kampa Island","nature","Walk through the riverfront green space.")]),
+ district("Castle district",[s("Prague Castle","history","Explore the castle complex."),s("St. Vitus Cathedral","history","Admire the towering cathedral."),s("Golden Lane","history","Explore the historic lane within the castle complex.")]),
+ district("New Town & Vyšehrad",[s("Wenceslas Square","history","Explore the central boulevard."),s("National Museum Prague","art","Discover the museum exhibitions."),s("Vyšehrad","nature","Enjoy the hilltop park and river views.")])]),
+ c("vienna","Vienna","Austria","abroad","VIE","🇦🇹",["Art","Palaces","Cafés"],"Grand architecture, classical arts and world-famous coffeehouses.",[
+ district("Historic centre",[s("St. Stephen's Cathedral","history","Admire the iconic cathedral."),s("Hofburg","history","Explore the former imperial complex."),s("Graben","food","Walk the elegant shopping street and find a café.")]),
+ district("MuseumsQuartier",[s("Kunsthistorisches Museum","art","Explore the art collections."),s("Leopold Museum","art","Discover Austrian modern art."),s("MuseumsQuartier","food","Enjoy the culture district and outdoor spaces.")]),
+ district("Schönbrunn",[s("Schönbrunn Palace","history","Explore the former imperial summer residence."),s("Schönbrunn Palace Gardens","nature","Wander the gardens."),s("Gloriette","nature","Walk toward a panoramic palace view.")]),
+ district("Belvedere & beyond",[s("Upper Belvedere","art","Discover works by Austrian artists."),s("Belvedere Gardens","nature","Enjoy the formal gardens."),s("Karlskirche","history","See the Baroque landmark.")])]),
+ c("rome","Rome","Italy","abroad","FCO","🇮🇹",["Ancient history","Food","Art"],"Layered history, iconic piazzas and exceptional food.",[
+ district("Ancient Rome",[s("Colosseum","history","See the famous ancient amphitheatre; reserve tickets if entering."),s("Roman Forum","history","Explore the remains of the ancient city centre."),s("Palatine Hill","history","Discover the ancient hill and ruins.")]),
+ district("Historic centre",[s("Pantheon","history","Visit the historic domed building."),s("Piazza Navona","art","Admire fountains and architecture."),s("Trevi Fountain","art","See the famous fountain and surrounding streets.")]),
+ district("Vatican area",[s("St. Peter's Square","history","Explore the monumental square."),s("Vatican Museums","art","Plan an art visit with advance reservations when needed."),s("Castel Sant'Angelo","history","See the fortress near the river.")]),
+ district("Trastevere & gardens",[s("Trastevere","food","Explore neighborhood lanes and local restaurants."),s("Santa Maria in Trastevere","history","See the historic basilica."),s("Gianicolo Hill","nature","Enjoy a broad city view.")])]),
+ c("barcelona","Barcelona","Spain","abroad","BCN","🇪🇸",["Architecture","Beach","Food"],"Modernist architecture, lively streets and Mediterranean scenery.",[
+ district("Eixample",[s("Sagrada Família","history","Admire Gaudí's basilica; check tickets for an interior visit."),s("Casa Batlló","art","See the modernist façade and interiors."),s("Casa Milà","art","Discover another distinctive Gaudí building.")]),
+ district("Gothic Quarter",[s("Barcelona Cathedral","history","Explore the cathedral and surrounding lanes."),s("Plaça Reial","food","Enjoy the lively square."),s("La Boqueria","food","Browse the food market when open.")]),
+ district("Park & Gràcia",[s("Park Güell","nature","See Gaudí's landscaped park; check ticket zones."),s("Plaça de la Vila de Gràcia","food","Explore a neighborhood square."),s("Casa Vicens","art","Discover early Gaudí architecture.")]),
+ district("Waterfront",[s("Barceloneta Beach","nature","Enjoy the seaside promenade."),s("Port Vell","nature","Walk around the old harbor."),s("Picasso Museum Barcelona","art","Discover Picasso's work in the old city.")])]),
+ c("budapest","Budapest","Hungary","abroad","BUD","🇭🇺",["Architecture","Views","Food"],"River panoramas, historic architecture and vibrant markets.",[
+ district("Castle Hill",[s("Buda Castle","history","Explore the castle hill setting."),s("Fisherman's Bastion","nature","Enjoy the skyline from the terraces."),s("Matthias Church","history","See the colorful roof and historic church.")]),
+ district("Danube & centre",[s("Hungarian Parliament Building","history","Admire the riverside architecture; check guided tour availability."),s("Shoes on the Danube Bank","history","Reflect at the memorial respectfully."),s("St. Stephen's Basilica","history","Explore the basilica and square.")]),
+ district("Market & Gellért",[s("Great Market Hall","food","Browse the market's stalls."),s("Liberty Bridge","history","Walk near the distinctive bridge."),s("Gellért Hill","nature","Enjoy hilltop views where paths are open.")]),
+ district("City Park",[s("Heroes' Square","history","See the monumental square."),s("City Park Budapest","nature","Take a green-space break."),s("Museum of Fine Arts Budapest","art","Explore the art collection.")])]),
+ c("porto","Porto","Portugal","abroad","OPO","🇵🇹",["Waterfront","Food","Art"],"Historic hillsides, tiled buildings and riverfront streets.",[
+ district("Ribeira",[s("Ribeira Square","food","Enjoy the historic riverside setting."),s("Dom Luís I Bridge","history","See the double-deck bridge and views."),s("São Francisco Church","history","Visit the historic church if open.")]),
+ district("Historic centre",[s("São Bento Station","art","Admire its famous tile panels."),s("Clérigos Tower","history","See the landmark and check tower tickets."),s("Livraria Lello","art","Discover the historic bookshop; check entry rules.")]),
+ district("Gardens & arts",[s("Palácio de Cristal Gardens","nature","Enjoy gardens and river views."),s("Soares dos Reis National Museum","art","Explore Portuguese art."),s("Rua Miguel Bombarda","art","Browse the creative neighborhood.")]),
+ district("Vila Nova de Gaia",[s("Jardim do Morro","nature","Enjoy a panoramic view across the river."),s("Serra do Pilar Monastery","history","Admire the hilltop landmark."),s("Gaia Waterfront","food","Stroll the riverside and find a food stop.")])]),
+ c("copenhagen","Copenhagen","Denmark","abroad","CPH","🇩🇰",["Design","Waterfront","Parks"],"Harbors, design museums and easygoing urban spaces.",[
+ district("Waterfront",[s("Nyhavn","food","Wander along the colorful canal."),s("Amalienborg","history","See the royal palace square."),s("The Little Mermaid","art","Find the famous harbor statue.")]),
+ district("Historic centre",[s("Christiansborg Palace","history","Explore the parliament and palace complex."),s("Strøget","food","Walk the central pedestrian street."),s("Round Tower","history","See the historic tower and viewpoint.")]),
+ district("Art & gardens",[s("Rosenborg Castle","history","Explore the historic castle."),s("King's Garden","nature","Relax in the formal gardens."),s("National Gallery of Denmark","art","Discover the national art collection.")]),
+ district("Christianshavn",[s("Christianshavn Canals","nature","Enjoy the canal-side streets."),s("Church of Our Saviour","history","See the distinctive spiral tower."),s("Danish Architecture Center","art","Discover architecture and design.")])])
+ ];
+ if(typeof module!=="undefined"&&module.exports)module.exports=data;else root.DESTINATIONS=data;
+})(typeof globalThis!=="undefined"?globalThis:window);

@@ -1,0 +1,13 @@
+{
+  "origin": "ALL",
+  "destination": "",
+  "adults": 1,
+  "maxBudget": 1500,
+  "maxFlight": 600,
+  "minRating": 4,
+  "nonstop": true,
+  "interest": "all",
+  "pace": "full",
+  "dailySpend": 120,
+  "maxNights": 3
+}

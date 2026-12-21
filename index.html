@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="WeekendWay helps you discover destinations, compare flight costs and organize city breaks.">
+<meta name="theme-color" content="#225bb4"><title>WeekendWay | Smart city breaks</title>
+<link rel="stylesheet" href="styles.css"><script defer src="destinations.js"></script><script defer src="travel.js"></script><script defer src="app.js"></script><script defer src="agent-ui.js"></script>
+</head>
+<body><header><div class="nav"><a href="#top" class="logo"><span class="logo-mark" aria-hidden="true">✈</span> WeekendWay</a><nav aria-label="Main navigation"><a href="#daily-deals">Okazje dnia</a><a href="#smart-search">Agent podróży</a><a href="#flight">Flights</a><a href="#destinations">Destinations</a><a href="#trip">Itinerary</a><a href="#budget">Budget</a></nav></div></header>
+<main id="top"><section class="hero"><div><div class="eyebrow">City breaks · Poland &amp; beyond</div><h1>Small trips.<br><em>Big memories.</em></h1><p>Znajdź okazje lotnicze i hotele, wybierz termin i zorganizuj swój następny weekend.</p></div><aside><strong>Your trip workspace</strong><div class="mini"><span class="dot"></span><p>Codzienny przegląd okazji z polskich lotnisk.</p></div><div class="mini"><span class="dot"></span><p>Plan wycieczki dopasowany do dat i zainteresowań.</p></div><div class="mini"><span class="dot"></span><p>Porównuj ceny lotów, hoteli i szacowany budżet.</p></div></aside></section>
+
+<section id="daily-deals" class="section" lang="pl">
+<div class="section-head"><div><h2>Okazje dnia</h2><p>Najciekawsze propozycje weekendowe z polskich lotnisk.</p></div><button class="btn secondary" id="daily-refresh">Odśwież raport</button></div>
+<div class="panel deal-panel"><div id="daily-status" class="notice" role="status">Ładowanie raportu…</div><div id="daily-results" class="deal-grid"></div></div>
+</section>
+<section id="smart-search" class="section" lang="pl">
+<div class="section-head"><div><h2>Agent podróży</h2><p>Wybierz kryteria. WeekendWay wyszuka loty i hotele, porówna ceny oraz przygotuje plan wycieczki.</p></div></div>
+<form class="panel" id="smart-form"><div id="agent-connection" class="status" role="status">Sprawdzanie połączenia z wyszukiwarką…</div>
+<div class="field-grid smart-grid">
+<div class="field"><label for="smart-origin">Lotnisko wylotu</label><select id="smart-origin"></select></div>
+<div class="field"><label for="smart-dest">Kierunek (opcjonalny kod IATA)</label><input id="smart-dest" placeholder="Dowolny w Europie lub np. FCO" maxlength="3"></div>
+<div class="field"><label for="smart-start">Wylot</label><input id="smart-start" type="date" required></div>
+<div class="field"><label for="smart-end">Powrót</label><input id="smart-end" type="date" required></div>
+<div class="field"><label for="smart-adults">Liczba dorosłych</label><input id="smart-adults" type="number" value="1" min="1" max="6" required></div>
+<div class="field"><label for="smart-budget">Budżet całkowity (PLN, 0 = bez limitu)</label><input id="smart-budget" type="number" value="1500" min="0" max="100000" required></div>
+<div class="field"><label for="smart-flight">Maks. cena lotu z wyszukiwarki (PLN)</label><input id="smart-flight" type="number" value="600" min="0" max="100000" required></div>
+<div class="field"><label for="smart-rating">Min. ocena hotelu</label><select id="smart-rating"><option value="0">Dowolna</option><option value="3.5">3,5 / 5</option><option value="4" selected>4 / 5</option><option value="4.5">4,5 / 5</option></select></div>
+<div class="field"><label for="smart-daily">Jedzenie i transport / osoba / dzień (PLN)</label><input id="smart-daily" type="number" value="120" min="0" max="10000" required></div>
+<div class="field"><label for="smart-interest">Zainteresowania</label><select id="smart-interest"><option value="all">Wszystkiego po trochu</option><option value="history">Historia i zabytki</option><option value="art">Sztuka i muzea</option><option value="nature">Natura i spacery</option><option value="food">Jedzenie i lokalna kultura</option></select></div>
+<div class="field"><label for="smart-pace">Tempo</label><select id="smart-pace"><option value="full">Aktywnie</option><option value="easy">Spokojnie</option></select></div>
+<div class="field"><label class="smart-check"><input id="smart-nonstop" type="checkbox" checked> Tylko loty bez przesiadek</label></div>
+</div><div class="form-foot"><p class="hint">Ceny w PLN; dostępność i ostateczny koszt potwierdź u sprzedawcy. Wyniki nie obejmują wszystkich przewoźników.</p><button class="btn" id="smart-submit" type="submit">Znajdź wycieczkę →</button></div>
+<p class="status" id="smart-status" role="status"></p><div id="smart-results" class="deal-grid"></div>
+</form>
+</section>
+<section id="agent-plan-section" class="section" lang="pl" hidden>
+<div class="section-head"><div><h2>Twój plan podróży</h2><p id="agent-plan-summary"></p></div><button id="agent-plan-export" class="btn secondary">Pobierz plan</button></div>
+<div id="agent-plan" class="itinerary" aria-live="polite"></div></section>
+<section id="flight" class="section"><div class="section-head"><div><h2>Find affordable flights</h2><p>Choose your route, dates and travelers, then compare live results on flight-search sites.</p></div></div>
+<form id="flight-form" class="panel"><div class="field-grid">
+<div class="field"><label for="origin">Departure airport</label><select required id="origin"><option value="WAW">Warsaw Chopin (WAW)</option><option value="WMI">Warsaw Modlin (WMI)</option><option value="KRK">Kraków (KRK)</option><option value="GDN">Gdańsk (GDN)</option><option value="WRO">Wrocław (WRO)</option><option value="KTW">Katowice (KTW)</option><option value="POZ">Poznań (POZ)</option><option value="RZE">Rzeszów (RZE)</option><option value="LUZ">Lublin (LUZ)</option><option value="LCJ">Łódź (LCJ)</option><option value="BZG">Bydgoszcz (BZG)</option><option value="SZZ">Szczecin (SZZ)</option><option value="IEG">Zielona Góra (IEG)</option><option value="SZY">Olsztyn-Mazury (SZY)</option><option value="RDO">Radom (RDO)</option></select></div>
+<div class="field"><label for="flight-city">Destination</label><select id="flight-city" required></select></div>
+<div class="field"><label for="trip-type">Trip type</label><select id="trip-type"><option value="return">Round trip</option><option value="oneway">One way</option></select></div>
+<div class="field"><label for="outbound">Departure date</label><input id="outbound" type="date" required></div>
+<div class="field" id="return-field"><label for="inbound">Return date</label><input id="inbound" type="date" required></div>
+<div class="field"><label for="passengers">Adult travelers</label><select id="passengers"><option value="1">1 adult</option><option value="2">2 adults</option><option value="3">3 adults</option><option value="4">4 adults</option><option value="5">5 adults</option><option value="6">6 adults</option></select></div>
+</div><div class="form-foot"><p class="hint">Economy searches. Confirm dates, airport, traveler ages, baggage and final fare on the provider.</p><button class="btn" type="submit">Build flight search →</button></div><p id="flight-status" class="status" role="status"></p><div id="flight-links" class="flight-links" hidden></div></form></section>
+<section id="offers" class="section"><div class="section-head"><div><h2>Compare flight offers</h2><p>Add quotes you find. The table sorts by the full cost for all travelers.</p></div><button id="clear-offers" class="btn secondary">Clear offers</button></div>
+<div class="panel"><form id="offer-form"><div class="field-grid">
+<div class="field"><label for="offer-name">Airline / offer label</label><input id="offer-name" required maxlength="80" placeholder="e.g. Airline, direct, 08:15"></div>
+<div class="field"><label for="fare">Tickets (total PLN)</label><input type="number" id="fare" required min="0" max="1000000" step=".01" placeholder="0.00"></div>
+<div class="field"><label for="bags">Baggage + fees (PLN)</label><input type="number" id="bags" required min="0" max="1000000" step=".01" value="0"></div>
+<div class="field"><label for="transfer">Airport transfers (PLN)</label><input type="number" id="transfer" required min="0" max="1000000" step=".01" value="0"></div>
+<div class="field"><label for="offer-note">Route / quote notes</label><input id="offer-note" maxlength="160" placeholder="Dates, source, luggage, currency conversion"></div>
+<div class="field" style="justify-content:end"><button class="btn" type="submit">+ Add to comparison</button></div>
+</div></form><p id="offer-status" class="status" role="status"></p><div class="table-wrap" id="offer-table"></div></div></section>
+<section id="destinations" class="section"><div class="section-head"><div><h2>Discover your next city</h2><p>Explore local escapes and European favorites.</p></div><span class="pill" id="city-count"></span></div>
+<div class="toolbar"><div class="field"><label for="city-search">Search countries, cities and interests</label><input id="city-search" placeholder="e.g. Poland, art, waterfront"></div><div class="field"><label for="region">Region</label><select id="region"><option value="all">All destinations</option><option value="pl">Poland</option><option value="abroad">Europe abroad</option></select></div></div><div class="cards" id="city-grid"></div></section>
+<section id="trip" class="section"><div class="section-head"><div><h2>Build your city break</h2><p>Group sightseeing ideas by area to reduce backtracking. Verify opening times, tickets and routes before visiting.</p></div><div class="actions"><button id="print-itinerary" class="btn secondary">Print itinerary</button><button id="export-trip" class="btn secondary">Download itinerary</button></div></div>
+<div class="panel"><form id="trip-form"><div class="field-grid">
+<div class="field"><label for="trip-city">Destination</label><select id="trip-city"></select></div><div class="field"><label for="days">Trip length</label><select id="days"><option value="1">1 day</option><option value="2" selected>2 days</option><option value="3">3 days</option><option value="4">4 days</option></select></div>
+<div class="field"><label for="interest">Main interest</label><select id="interest"><option value="all">A bit of everything</option><option value="history">History &amp; landmarks</option><option value="art">Museums &amp; art</option><option value="nature">Parks &amp; views</option><option value="food">Markets &amp; local culture</option></select></div>
+<div class="field"><label for="pace">Sightseeing pace</label><select id="pace"><option value="easy">Relaxed · up to 2 stops/day</option><option value="full" selected>Full · up to 3 stops/day</option></select></div>
+<div class="field" style="justify-content:end"><button class="btn" type="submit">Generate itinerary →</button></div>
+</div></form><div id="trip-summary" class="notice"></div><div id="itinerary" class="itinerary"></div></div></section>
+<section id="budget" class="section"><div class="section-head"><div><h2>Trip budget</h2><p>Estimate the full cost of your getaway. All values are your inputs in Polish złoty (PLN).</p></div></div><form class="panel" id="budget-form"><div class="field-grid">
+<div class="field"><label for="budget-people">Travelers</label><input id="budget-people" type="number" min="1" max="30" step="1" value="2" required></div>
+<div class="field"><label for="budget-days">Trip days</label><input id="budget-days" type="number" min="1" max="60" step="1" value="2" required></div>
+<div class="field"><label for="nights">Accommodation nights</label><input id="nights" type="number" min="0" max="60" step="1" value="1" required></div>
+<div class="field"><label for="budget-flight">Flights incl. transfers (group, PLN)</label><input id="budget-flight" type="number" min="0" max="1000000" step=".01" value="0" required></div>
+<div class="field"><label for="room">Accommodation per night (group, PLN)</label><input id="room" type="number" min="0" max="1000000" step=".01" value="0" required></div>
+<div class="field"><label for="daily">Food &amp; local travel per person/day (PLN)</label><input id="daily" type="number" min="0" max="1000000" step=".01" value="0" required></div>
+<div class="field"><label for="extras">Activities &amp; other costs (group, PLN)</label><input id="extras" type="number" min="0" max="1000000" step=".01" value="0" required></div>
+<div class="field"><label for="target">Optional group budget limit (PLN)</label><input id="target" type="number" min="0" max="1000000" step=".01" value="0" required></div>
+<div class="field" style="justify-content:end"><button type="submit" class="btn">Calculate &amp; save</button></div></div>
+<p class="status" id="budget-status" role="status"></p><div id="budget-result" class="cost-summary" aria-live="polite"></div></form></section>
+<section id="checklist" class="section"><div class="section-head"><div><h2>Before you leave</h2><p>Your local trip checklist.</p></div><button class="btn secondary" id="reset-checklist">Reset</button></div><div class="panel"><div class="checklist" id="trip-checklist"></div></div></section>
+</main><footer class="footer">WeekendWay · No bookings are made here. Flight links open external providers; quotes and trip details are saved locally.</footer>
+</body></html>

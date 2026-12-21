@@ -1,0 +1,14 @@
+{
+  "name": "weekendway-travel",
+  "version": "2.0.0",
+  "private": true,
+  "description": "WeekendWay autonomous travel search and daily deals",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "node server.js",
+    "daily": "node scripts/daily-report.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
