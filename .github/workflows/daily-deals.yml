@@ -1,0 +1,45 @@
+name: WeekendWay daily deals and publish
+
+on:
+  schedule:
+    - cron: '17 8 * * *'
+      timezone: 'Europe/Warsaw'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: weekendway-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - name: Fetch current deals
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: npm run daily
+      - name: Assemble public website
+        run: |
+          mkdir -p public/data
+          cp index.html styles.css app.js agent-ui.js travel.js destinations.js public/
+          cp data/daily-deals.json public/data/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Publish report
+        id: deployment
+        uses: actions/deploy-pages@v4
