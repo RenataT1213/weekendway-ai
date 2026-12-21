@@ -97,3 +97,13 @@ weekendway-travel/
 Źródła wdrożenia: [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [harmonogram GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 
 MIT — [LICENSE](LICENSE).
+
+## Darmowa wersja w ChatGPT
+
+Skopiuj instrukcje z pliku
+[WeekendWay AI — Free Chat Version](prompts/weekendway_free_version.md)
+do nowej rozmowy w ChatGPT.
+
+Prompt nie wymaga instalacji aplikacji ani klucza API.
+Aktualne wyszukiwanie i harmonogram zależą od
+funkcji dostępnych na platformie.
