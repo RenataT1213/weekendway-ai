@@ -46,7 +46,7 @@ npm run daily
 4. W **Actions** wybierz **WeekendWay daily deals and publish**, kliknij **Run workflow**. Pierwsze uruchomienie opublikuje stronę.
 5. Otwórz adres GitHub Pages wskazany w wyniku wdrożenia.
 
-Workflow aktualizuje publiczną stronę codziennie o około 08:17 w strefie Europe/Warsaw. GitHub może opóźniać zaplanowane zadania. Na publicznym, nieaktywnym repozytorium harmonogram może zostać wyłączony po 60 dniach; włącz go ponownie z zakładki Actions. Publikowany jest tylko frontend i raport, bez kluczy i plików serwera.
+Workflow planuje aktualizację około 08:17 w strefie Europe/Warsaw. Standardowe harmonogramy UTC obejmują czas zimowy i letni oraz dwie dodatkowe poranne próby zapasowe; próby przed 08:17 lokalnie są pomijane. Przed zaplanowanym pobraniem sprawdza aktualny publiczny raport: jeśli istnieje już raport z dzisiejszą datą (pomyślny lub częściowy z ofertami), pomija SerpApi i publikację. Ponowne ręczne uruchomienie wymusza odświeżenie. GitHub może opóźnić lub pominąć zadanie; harmonogram nie daje gwarancji konkretnej godziny. Na publicznym, nieaktywnym repozytorium harmonogram może zostać wyłączony po 60 dniach; włącz go ponownie z zakładki Actions. Publikowany jest tylko frontend i raport, bez kluczy i plików serwera.
 
 **Ważne:** GitHub Pages jest hostingiem statycznym. Na publicznej stronie agent filtruje już pobrany raport i generuje plany; nowe dowolne wyszukiwanie na żądanie wymaga prywatnego serwera `npm start`. W trybie lokalnym raport dzienny trzeba pobrać poleceniem `npm run daily`; raport publicznej strony aktualizuje się niezależnie.
 

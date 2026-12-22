@@ -23,7 +23,8 @@ function statusText(report){
   if(report.generatedAt){
     const stamp=new Date(report.generatedAt);
     s+=" Ostatnie wyszukiwanie: "+stamp.toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"});
-    if(Date.now()-stamp.getTime()>36*3600000)s+=" — raport nieaktualny.";
+    const localDay=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit"});
+    if(Number.isFinite(stamp.getTime())&&localDay.format(stamp)!==localDay.format(new Date()))s+=" — UWAGA: brak raportu na dziś; wyświetlamy ostatnie zapisane wyniki.";
   }
   if(report.criteria){const c=report.criteria;s+=" Kryteria raportu: "+c.adults+" dor., "+(c.start?c.start+" – "+c.end:"elastyczny weekend")+", ocena hotelu ≥ "+c.minRating+"/5, budżet "+(c.maxBudget?money(c.maxBudget):"bez limitu")+". ";}
   if(report.searchedAirports?.length)s+=" Sprawdzone lotniska: "+report.searchedAirports.join(", ")+".";

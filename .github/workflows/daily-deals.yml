@@ -2,8 +2,11 @@ name: WeekendWay daily deals and publish
 
 on:
   schedule:
-    - cron: '17 8 * * *'
-      timezone: 'Europe/Warsaw'
+    # Standard UTC cron; the freshness check skips attempts before 08:17 Warsaw.
+    - cron: '17 6 * * *'
+    - cron: '17 7 * * *'
+    - cron: '37 8 * * *'
+    - cron: '53 9 * * *'
   workflow_dispatch:
 
 permissions:
@@ -26,20 +29,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm test
+      - name: Check report freshness
+        id: freshness
+        run: node scripts/check-report.js
+      - if: steps.freshness.outputs.refresh == 'true'
+        run: npm test
       - name: Fetch current deals
+        if: steps.freshness.outputs.refresh == 'true'
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
         run: npm run daily
       - name: Assemble public website
+        if: steps.freshness.outputs.refresh == 'true'
         run: |
           mkdir -p public/data
           cp index.html styles.css app.js agent-ui.js travel.js destinations.js public/
           cp data/daily-deals.json public/data/
       - uses: actions/configure-pages@v5
+        if: steps.freshness.outputs.refresh == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.freshness.outputs.refresh == 'true'
         with:
           path: public
       - name: Publish report
+        if: steps.freshness.outputs.refresh == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
